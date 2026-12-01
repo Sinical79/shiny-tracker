@@ -1,0 +1,177 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, useState } from "react";
+import { chanceByNow, formatPercent, oddsDenominator } from "@/lib/odds";
+import { shinySpriteUrl } from "@/lib/pokeapi";
+import { METHODS, getGame, type Hunt } from "@/lib/types";
+
+interface Props {
+  hunt: Hunt;
+  onUpdate: (patch: Partial<Hunt>) => void;
+  onRemove: () => void;
+}
+
+export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
+  const countStep = hunt.step ?? 1;
+  // What's typed in the step box, so it can be briefly empty while editing.
+  const [stepDraft, setStepDraft] = useState<string | null>(null);
+  // Non-null while the encounter number is being edited.
+  const [countDraft, setCountDraft] = useState<string | null>(null);
+  const skipCommit = useRef(false);
+
+  function commitCount(raw: string) {
+    const cleaned = raw.replace(/[,\s]/g, "");
+    const n = Math.floor(Number(cleaned));
+    // Empty or invalid input keeps the old count rather than resetting to 0.
+    if (!skipCommit.current && cleaned !== "" && Number.isFinite(n) && n >= 0) {
+      onUpdate({ encounters: n });
+    }
+    skipCommit.current = false;
+    setCountDraft(null);
+  }
+  const odds = oddsDenominator(hunt);
+  const chance = chanceByNow(hunt.encounters, odds);
+  const found = hunt.foundAt !== null;
+  const methodLabel = METHODS.find((m) => m.id === hunt.method)?.label;
+
+  const bump = (delta: number) =>
+    onUpdate({ encounters: Math.max(0, hunt.encounters + delta) });
+
+  return (
+    <article
+      className={`flex flex-col gap-4 rounded-2xl border p-4 ${
+        found
+          ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
+          : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
+      }`}
+    >
+      <header className="flex items-center gap-3">
+        <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900">
+          {hunt.dexNumber ? (
+            <Image
+              src={shinySpriteUrl(hunt.dexNumber)}
+              alt={`Shiny ${hunt.pokemon}`}
+              width={64}
+              height={64}
+              className="[image-rendering:pixelated]"
+              unoptimized
+            />
+          ) : (
+            <span className="text-2xl">✨</span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-lg font-semibold capitalize">
+            {found && "✨ "}
+            {hunt.pokemon}
+          </h3>
+          <p className="truncate text-xs text-zinc-500">
+            {getGame(hunt.gameId).name} · {methodLabel}
+            {hunt.shinyCharm && " · Shiny Charm"}
+          </p>
+        </div>
+      </header>
+
+      <div className="flex items-end justify-between">
+        <div>
+          {countDraft === null ? (
+            <button
+              onClick={() => setCountDraft(String(hunt.encounters))}
+              title="Click to edit"
+              className="-mx-1 rounded-md px-1 font-mono text-4xl font-bold tabular-nums hover:bg-zinc-100 dark:hover:bg-zinc-900"
+            >
+              {hunt.encounters.toLocaleString()}
+            </button>
+          ) : (
+            <input
+              autoFocus
+              inputMode="numeric"
+              aria-label="Encounter count"
+              value={countDraft}
+              onChange={(e) => setCountDraft(e.target.value)}
+              onFocus={(e) => e.target.select()}
+              onBlur={(e) => commitCount(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+                if (e.key === "Escape") {
+                  skipCommit.current = true;
+                  e.currentTarget.blur();
+                }
+              }}
+              className="-mx-1 w-40 rounded-md border border-amber-500 bg-transparent px-1 font-mono text-4xl font-bold tabular-nums outline-none"
+            />
+          )}
+          <div className="text-xs text-zinc-500">encounters</div>
+        </div>
+        <div className="text-right text-sm">
+          <div>1 / {odds.toLocaleString()}</div>
+          <div className="text-xs text-zinc-500">{formatPercent(chance)} by now</div>
+        </div>
+      </div>
+
+      {!found && (
+        <div className="flex gap-2">
+          <button
+            onClick={() => bump(-countStep)}
+            className="rounded-lg border border-zinc-300 px-4 py-2 font-semibold dark:border-zinc-700"
+            aria-label="Decrease count"
+          >
+            −{countStep}
+          </button>
+          <button
+            onClick={() => bump(countStep)}
+            className="flex-1 rounded-lg bg-zinc-900 px-4 py-2 font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-black dark:hover:bg-zinc-300"
+          >
+            +{countStep}
+          </button>
+          <label className="flex flex-col items-center text-[10px] uppercase tracking-wide text-zinc-500">
+            Step
+            <input
+              type="number"
+              min={1}
+              value={stepDraft ?? countStep}
+              onChange={(e) => {
+                setStepDraft(e.target.value);
+                const n = Math.floor(Number(e.target.value));
+                if (n >= 1) onUpdate({ step: n });
+              }}
+              onBlur={() => setStepDraft(null)}
+              className="w-14 rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-center text-sm text-foreground dark:border-zinc-700"
+            />
+          </label>
+        </div>
+      )}
+
+      <textarea
+        value={hunt.notes}
+        onChange={(e) => onUpdate({ notes: e.target.value })}
+        placeholder="Notes (route, nature, phases…)"
+        rows={2}
+        className="w-full resize-none rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm dark:border-zinc-800"
+      />
+
+      <footer className="flex items-center justify-between text-xs">
+        <span className="text-zinc-500">
+          {found
+            ? `Found ${new Date(hunt.foundAt!).toLocaleDateString()}`
+            : `Started ${new Date(hunt.startedAt).toLocaleDateString()}`}
+        </span>
+        <div className="flex gap-3">
+          <button
+            onClick={() => onUpdate({ foundAt: found ? null : new Date().toISOString() })}
+            className="font-semibold text-amber-600 hover:underline"
+          >
+            {found ? "Resume hunt" : "Found it!"}
+          </button>
+          <button
+            onClick={() => confirm(`Delete the ${hunt.pokemon} hunt?`) && onRemove()}
+            className="text-red-600 hover:underline"
+          >
+            Delete
+          </button>
+        </div>
+      </footer>
+    </article>
+  );
+}

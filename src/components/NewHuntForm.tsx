@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import PokemonInput from "./PokemonInput";
+import { lookupDexNumber, type Species } from "@/lib/pokeapi";
+import { useSettings } from "@/lib/settings";
+import { GAMES, METHODS, getGame, type Hunt, type Method } from "@/lib/types";
+
+const inputClass =
+  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+
+export default function NewHuntForm({ onCreate }: { onCreate: (hunt: Hunt) => void }) {
+  const { settings } = useSettings();
+  const [pokemon, setPokemon] = useState("");
+  // Set when chosen from the suggestions, so we already know the dex number.
+  const [picked, setPicked] = useState<Species | null>(null);
+  // null = "use the default from settings" until the user picks something.
+  const [pickedGameId, setGameId] = useState<string | null>(null);
+  const [pickedCharm, setShinyCharm] = useState<boolean | null>(null);
+  const [method, setMethod] = useState<Method>("random");
+  const gameId = pickedGameId ?? settings.defaultGameId;
+  const shinyCharm = pickedCharm ?? settings.defaultShinyCharm;
+  const [customOdds, setCustomOdds] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const charmAvailable = getGame(gameId).generation >= 5;
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pokemon.trim()) return;
+    setSaving(true);
+    const dexNumber = picked?.dexNumber ?? (await lookupDexNumber(pokemon));
+    onCreate({
+      id: crypto.randomUUID(),
+      pokemon: pokemon.trim(),
+      dexNumber,
+      gameId,
+      method,
+      shinyCharm: charmAvailable && shinyCharm,
+      customOdds: method === "custom" ? Number(customOdds) || null : null,
+      encounters: 0,
+      step: 1,
+      startedAt: new Date().toISOString(),
+      foundAt: null,
+      notes: "",
+    });
+    setPokemon("");
+    setPicked(null);
+    setSaving(false);
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-950"
+    >
+      <h2 className="text-lg font-semibold sm:col-span-2">Start a new hunt</h2>
+
+      <label className="grid gap-1 text-sm">
+        Pokémon
+        <PokemonInput
+          className={inputClass}
+          value={pokemon}
+          onChange={(value) => {
+            setPokemon(value);
+            setPicked(null);
+          }}
+          onPick={setPicked}
+        />
+      </label>
+
+      <label className="grid gap-1 text-sm">
+        Game
+        <select className={inputClass} value={gameId} onChange={(e) => setGameId(e.target.value)}>
+          {GAMES.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="grid gap-1 text-sm">
+        Method
+        <select
+          className={inputClass}
+          value={method}
+          onChange={(e) => setMethod(e.target.value as Method)}
+        >
+          {METHODS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {method === "custom" ? (
+        <label className="grid gap-1 text-sm">
+          Odds (1 in …)
+          <input
+            className={inputClass}
+            type="number"
+            min={1}
+            value={customOdds}
+            onChange={(e) => setCustomOdds(e.target.value)}
+            placeholder="512"
+            required
+          />
+        </label>
+      ) : (
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input
+            type="checkbox"
+            checked={charmAvailable && shinyCharm}
+            disabled={!charmAvailable}
+            onChange={(e) => setShinyCharm(e.target.checked)}
+          />
+          Shiny Charm {!charmAvailable && <span className="text-zinc-500">(Gen 5+)</span>}
+        </label>
+      )}
+
+      <button
+        type="submit"
+        disabled={saving}
+        className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-400 disabled:opacity-50 sm:col-span-2"
+      >
+        {saving ? "Adding…" : "Add hunt"}
+      </button>
+    </form>
+  );
+}
