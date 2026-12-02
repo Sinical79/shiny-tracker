@@ -1,18 +1,23 @@
 "use client";
 
 import { createLocalStore } from "./local-store";
+import type { Method } from "./types";
 
 export type Theme = "system" | "light" | "dark";
 
 export interface Settings {
   theme: Theme;
   defaultGameId: string;
+  /** "" = no default; the user picks a method for each new hunt. */
+  defaultMethod: Method | "";
   defaultShinyCharm: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
-  defaultGameId: "sv",
+  // Empty = no default; the user picks a game for each new hunt.
+  defaultGameId: "",
+  defaultMethod: "",
   defaultShinyCharm: false,
 };
 

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useSettings, type Theme } from "@/lib/settings";
 import { useHunts } from "@/lib/storage";
-import { GAMES, getGame } from "@/lib/types";
+import { GAMES, METHODS, getGame, type Method } from "@/lib/types";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
@@ -18,7 +18,8 @@ export default function SettingsButton() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { settings, updateSettings } = useSettings();
   const { hunts, clearHunts } = useHunts();
-  const charmAvailable = getGame(settings.defaultGameId).generation >= 5;
+  const charmAvailable =
+    !settings.defaultGameId || getGame(settings.defaultGameId).generation >= 5;
 
   function handleClear() {
     if (confirm(`Delete all ${hunts.length} hunts? This can't be undone.`)) {
@@ -90,15 +91,32 @@ export default function SettingsButton() {
           </fieldset>
 
           <label className="grid gap-1 text-sm font-medium">
-            Default game for new hunts
+            Default Game For New Hunts.
             <select
               className={inputClass}
               value={settings.defaultGameId}
               onChange={(e) => updateSettings({ defaultGameId: e.target.value })}
             >
+              <option value="">No default</option>
               {GAMES.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="grid gap-1 text-sm font-medium">
+            Default Hunting Method
+            <select
+              className={inputClass}
+              value={settings.defaultMethod}
+              onChange={(e) => updateSettings({ defaultMethod: e.target.value as Method | "" })}
+            >
+              <option value="">No default</option>
+              {METHODS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
                 </option>
               ))}
             </select>
@@ -111,7 +129,7 @@ export default function SettingsButton() {
               disabled={!charmAvailable}
               onChange={(e) => updateSettings({ defaultShinyCharm: e.target.checked })}
             />
-            I have the Shiny Charm by default
+            Enable Shiny Charm by Default.
           </label>
 
           <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">

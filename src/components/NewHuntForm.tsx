@@ -23,17 +23,20 @@ export default function NewHuntForm({
   // null = "use the default from settings" until the user picks something.
   const [pickedGameId, setGameId] = useState<string | null>(null);
   const [pickedCharm, setShinyCharm] = useState<boolean | null>(null);
-  const [method, setMethod] = useState<Method>("random");
+  // "" = no default in settings; the user must pick a method.
+  const [pickedMethod, setMethod] = useState<Method | null>(null);
+  const method = pickedMethod ?? settings.defaultMethod;
   const gameId = pickedGameId ?? settings.defaultGameId;
   const shinyCharm = pickedCharm ?? settings.defaultShinyCharm;
   const [customOdds, setCustomOdds] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const charmAvailable = getGame(gameId).generation >= 5;
+  // Until a game is chosen, leave the charm toggle usable.
+  const charmAvailable = !gameId || getGame(gameId).generation >= 5;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!pokemon.trim()) return;
+    if (!pokemon.trim() || !gameId || !method) return;
     setSaving(true);
     const dexNumber = picked?.dexNumber ?? (await lookupDexNumber(pokemon));
     onCreate({
@@ -88,7 +91,15 @@ export default function NewHuntForm({
 
       <label className="grid gap-1 text-sm">
         Game
-        <select className={inputClass} value={gameId} onChange={(e) => setGameId(e.target.value)}>
+        <select
+          className={inputClass}
+          value={gameId}
+          onChange={(e) => setGameId(e.target.value)}
+          required
+        >
+          <option value="" disabled>
+            Choose a game…
+          </option>
           {GAMES.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
@@ -103,7 +114,11 @@ export default function NewHuntForm({
           className={inputClass}
           value={method}
           onChange={(e) => setMethod(e.target.value as Method)}
+          required
         >
+          <option value="" disabled>
+            Choose a method…
+          </option>
           {METHODS.map((m) => (
             <option key={m.id} value={m.id}>
               {m.label}
