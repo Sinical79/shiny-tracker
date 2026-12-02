@@ -9,7 +9,13 @@ import { GAMES, METHODS, getGame, type Hunt, type Method } from "@/lib/types";
 const inputClass =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
 
-export default function NewHuntForm({ onCreate }: { onCreate: (hunt: Hunt) => void }) {
+export default function NewHuntForm({
+  onCreate,
+  onCancel,
+}: {
+  onCreate: (hunt: Hunt) => void;
+  onCancel?: () => void;
+}) {
   const { settings } = useSettings();
   const [pokemon, setPokemon] = useState("");
   // Set when chosen from the suggestions, so we already know the dex number.
@@ -54,7 +60,18 @@ export default function NewHuntForm({ onCreate }: { onCreate: (hunt: Hunt) => vo
       onSubmit={handleSubmit}
       className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-950"
     >
-      <h2 className="text-lg font-semibold sm:col-span-2">Start a new hunt</h2>
+      <div className="flex items-center justify-between sm:col-span-2">
+        <h2 className="text-lg font-semibold">Start a new hunt</h2>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
 
       <label className="grid gap-1 text-sm">
         Pokémon

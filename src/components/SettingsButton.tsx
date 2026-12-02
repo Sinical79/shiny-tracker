@@ -21,7 +21,10 @@ export default function SettingsButton() {
   const charmAvailable = getGame(settings.defaultGameId).generation >= 5;
 
   function handleClear() {
-    if (confirm(`Delete all ${hunts.length} hunts? This can't be undone.`)) clearHunts();
+    if (confirm(`Delete all ${hunts.length} hunts? This can't be undone.`)) {
+      clearHunts();
+      dialogRef.current?.close();
+    }
   }
 
   return (
