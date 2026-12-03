@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { chanceByNow, formatPercent, oddsDenominator } from "@/lib/odds";
 import { shinySpriteUrl } from "@/lib/pokeapi";
-import { METHODS, getGame, type Hunt } from "@/lib/types";
+import { GSC_METHODS, METHODS, getGame, type Hunt } from "@/lib/types";
 
 interface Props {
   hunt: Hunt;
@@ -33,7 +33,7 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
   const odds = oddsDenominator(hunt);
   const chance = chanceByNow(hunt.encounters, odds);
   const found = hunt.foundAt !== null;
-  const methodLabel = METHODS.find((m) => m.id === hunt.method)?.label;
+  const methodLabel = [...METHODS, ...GSC_METHODS].find((m) => m.id === hunt.method)?.label;
 
   const bump = (delta: number) =>
     onUpdate({ encounters: Math.max(0, hunt.encounters + delta) });

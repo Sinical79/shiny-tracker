@@ -1,4 +1,23 @@
-export type Method = "random" | "soft-reset" | "masuda" | "custom";
+export type Method =
+  | "random-encounters"
+  | "soft-reset"
+  | "masuda"
+  | "custom"
+  | "odd-egg"
+  | "shiny-parent-breeding"
+  | "radar-hunting"
+  | "chain-fishing"
+  | "friend-safari"
+  | "dexnav-chaining"
+  | "sos-chaining"
+  | "wormhole-hunting"
+  | "catch-combo"
+  | "brilliant-encounters"
+  | "dynamax-adventures"
+  | "mass-outbreaks"
+  | "massive-mass-outbreaks"
+  | "sv-outbreaks"
+  | "hyperspace-distortions";
 
 export interface Hunt {
   id: string;
@@ -41,13 +60,99 @@ export const GAMES: Game[] = [
   { id: "bdsp", name: "Brilliant Diamond / Shining Pearl", generation: 8 },
   { id: "pla", name: "Legends: Arceus", generation: 8 },
   { id: "sv", name: "Scarlet / Violet", generation: 9 },
+  { id: "plza", name: "Legends: ZA", generation: 9},
 ];
 
+/* Methods available in all games. */
+/* Custom is incase I forgot a method or have the odds incorrect. */
 export const METHODS: { id: Method; label: string }[] = [
-  { id: "random", label: "Random encounters" },
+  { id: "random-encounters", label: "Random encounters" },
   { id: "soft-reset", label: "Soft resets" },
-  { id: "masuda", label: "Masuda method" },
   { id: "custom", label: "Other (set odds yourself)" },
+];
+
+/* Methods available in Gold / Silver / Crystal. */
+export const GSC_METHODS: { id: Method; label: string }[] = [
+  { id: "odd-egg", label: "Odd Egg" },
+  { id: "shiny-parent-breeding", label: "Shiny Parent Breeding" },
+];
+
+/* Methods available in Diamond / Pearl / Platinum. */
+export const DPPT_METHODS: { id: Method; label: string }[] = [
+  { id: "radar-hunting", label: "Radar Hunting" },
+  { id: "masuda", label: "Masuda method" },
+];
+
+/* Methods available in HeartGold / SoulSilver. */
+export const HGSS_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+];
+
+/* Methods available in Black / White / Black2 / White2. */
+export const BW_B2W2_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+];
+
+/* Methods available in X / Y. */
+export const XY_METHODS: { id: Method; label: string }[] = [
+  { id: "radar-hunting", label: "Radar Hunting" },
+  { id: "masuda", label: "Masuda method" },
+  { id: "chain-fishing", label: "Chain Fishing" },
+  { id: "friend-safari", label: "Friend Safari" },
+];
+
+/* Methods available in Omega Ruby / Alpha Sapphire. */
+export const ORAS_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+  { id: "chain-fishing", label: "Chain Fishing" },
+  { id: "dexnav-chaining", label: "DexNav Chaining" },
+];
+
+/* Methods available in Sun / Moon. */
+export const SM_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+  { id: "sos-chaining", label: "SOS Chaining" },
+];
+
+/* Methods available in Ultra Sun / Ultra Moon. */
+export const USUM_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+  { id: "sos-chaining", label: "SOS Chaining" },
+  { id: "wormhole-hunting", label: "Non Legendary Ultra Wormhole Encounter"}
+];
+
+/* Methods available in Let's Go Eevee / Let's Go Pikachu. */
+export const LGPE_METHODS: { id: Method; label: string }[] = [
+  { id: "catch-combo", label: "Catch Combo" },
+];
+
+/* Methods available in Sword / Shield. */
+export const SWSH_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+  { id: "brilliant-encounters", label: "Brilliant Encounters" },
+  { id: "dynamax-adventures", label: "Dynamax Adventures"}
+];
+
+/* Methods available in Brilliant Diamond / Shining Pearl. */
+export const BDSP_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+];
+
+/* Methods available in Pokemon Legends Arceus. */
+export const PLA_METHODS: { id: Method; label: string }[] = [
+  { id: "mass-outbreaks", label: "Mass Outbreaks" },
+  { id: "massive-mass-outbreaks", label: "Massive Mass Outbreaks"}
+];
+
+/* Methods available in Scarlet / Violet. */
+export const SV_METHODS: { id: Method; label: string }[] = [
+  { id: "masuda", label: "Masuda method" },
+  { id: "sv-outbreaks", label: "SV Outbreaks" },
+];
+
+/* Methods available in Legends ZA. */
+export const PLZA_METHODS: { id: Method; label: string }[] = [
+  { id: "hyperspace-distortions", label: "Hyperspace Distortions" },
 ];
 
 export function getGame(id: string): Game {

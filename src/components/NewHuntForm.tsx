@@ -4,7 +4,7 @@ import { useState } from "react";
 import PokemonInput from "./PokemonInput";
 import { lookupDexNumber, type Species } from "@/lib/pokeapi";
 import { useSettings } from "@/lib/settings";
-import { GAMES, METHODS, getGame, type Hunt, type Method } from "@/lib/types";
+import { GAMES, GSC_METHODS, DPPT_METHODS, HGSS_METHODS, BW_B2W2_METHODS, XY_METHODS, ORAS_METHODS, SM_METHODS, USUM_METHODS, LGPE_METHODS, SWSH_METHODS, BDSP_METHODS, PLA_METHODS, SV_METHODS, PLZA_METHODS, METHODS, getGame, type Hunt, type Method} from "@/lib/types";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
@@ -33,6 +33,39 @@ export default function NewHuntForm({
 
   // Until a game is chosen, leave the charm toggle usable.
   const charmAvailable = !gameId || getGame(gameId).generation >= 5;
+
+  let otherMethods: typeof METHODS = [];
+  if (gameId === "gsc") {
+    otherMethods = GSC_METHODS;
+  } else if (gameId === "dppt") {
+    otherMethods = DPPT_METHODS;
+  } else if (gameId === "hgss") {
+    otherMethods = HGSS_METHODS;
+  } else if (gameId === "bw" || gameId === "bw2") {
+    otherMethods = BW_B2W2_METHODS;
+  } else if (gameId === "xy") {
+    otherMethods = XY_METHODS;
+  } else if (gameId === "oras") {
+    otherMethods = ORAS_METHODS;
+  } else if (gameId === "sm") {
+    otherMethods = SM_METHODS;
+  } else if (gameId === "usum") {
+    otherMethods = USUM_METHODS;
+  } else if (gameId === "lgpe") {
+    otherMethods = LGPE_METHODS;
+  } else if (gameId === "swsh") {
+    otherMethods = SWSH_METHODS;
+  } else if (gameId === "bdsp") {
+    otherMethods = BDSP_METHODS;
+  } else if (gameId === "pla") {
+    otherMethods = PLA_METHODS;
+  } else if (gameId === "sv") {
+    otherMethods = SV_METHODS;
+  } else if (gameId === "plza") {
+    otherMethods = PLZA_METHODS;
+  }
+
+  const methods = [...METHODS, ...otherMethods];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -119,7 +152,7 @@ export default function NewHuntForm({
           <option value="" disabled>
             Choose a method…
           </option>
-          {METHODS.map((m) => (
+          {methods.map((m) => (
             <option key={m.id} value={m.id}>
               {m.label}
             </option>
