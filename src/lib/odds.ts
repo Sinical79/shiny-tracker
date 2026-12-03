@@ -22,6 +22,55 @@ export function oddsDenominator(hunt: Hunt): number {
   if (hunt.shinyCharm && generation >= 5) {
     rolls += 2;
   }
+  // if (hunt.method === "odd-egg") {
+  //   return 1 / 0.14;
+  // }
+  if (hunt.method === "shiny-parent-breeding") {
+    return 64;
+  }
+  // if (hunt.method === "radar-hunting") {
+
+  // }
+  // if (hunt.method === "chain-fishing") {
+
+  // }
+  if (hunt.method === "friend-safari") {
+    rolls += 4;
+  }
+  // if (hunt.method === "dexnav-chaining") {
+
+  // }
+  // if (hunt.method === "sos-chaining") {
+
+  // }
+  // if (hunt.method === "wormhole-hunting") {
+
+  // }
+  // if (hunt.method === "catch-combo") {
+
+  // }
+  // if (hunt.method === "brilliant-encounters") {
+
+  // }
+  if (hunt.method === "dynamax-adventures") {
+    if (hunt.shinyCharm){
+      return 100;
+    } else {
+    return 300;
+    }
+  }
+  // if (hunt.method === "mass-outbreaks") {
+
+  // }
+  // if (hunt.method === "massive-mass-outbreaks") {
+
+  // }
+  // if (hunt.method === "sv-outbreaks") {
+
+  // }
+  // if (hunt.method === "hyperspace-distortions") {
+
+  // }
 
   return Math.round(base / rolls);
 }
