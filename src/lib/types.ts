@@ -32,6 +32,8 @@ export interface Hunt {
   encounters: number;
   /** How much the counter buttons change `encounters` by. Missing on older saves: treat as 1. */
   step?: number;
+  /** Sprite style id (see SPRITE_STYLES) chosen to replace the game's default picture. */
+  spriteStyle?: string;
   startedAt: string; // ISO date
   foundAt: string | null; // ISO date, null while still hunting
   notes: string;

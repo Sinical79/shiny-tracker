@@ -1,3 +1,6 @@
+import { getGame } from "./types";
+import { XY_MODEL_MAX_DEX, xyModelUrl } from "./xyModels";
+
 export interface Species {
   /** PokeAPI slug, e.g. "mr-mime". */
   slug: string;
@@ -87,24 +90,103 @@ export async function lookupDexNumber(name: string): Promise<number | null> {
 
 const SPRITE_BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
 
-// Games that get their own era-accurate sprite: the folder under versions/ and the
-// highest National Dex number that game's sprites cover.
-const GAME_SPRITES: Record<string, { path: string; maxDex: number }> = {
-  gsc: { path: "generation-ii/crystal", maxDex: 251 },
-  rse: { path: "generation-iii/emerald", maxDex: 386 },
-  frlg: { path: "generation-iii/firered-leafgreen", maxDex: 386 },
-  dppt: { path: "generation-iv/platinum", maxDex: 493 },
-  hgss: { path: "generation-iv/heartgold-soulsilver", maxDex: 493 },
+export interface SpriteStyle {
+  id: string;
+  label: string;
+  /** Path under SPRITE_BASE, without the trailing "/{dex}.{ext}". */
+  path: string;
+  /** Builds the URL instead of path, for sprites hosted outside PokeAPI. */
+  url?: (dexNumber: number) => string;
+  ext: "png" | "gif";
+  /** Highest National Dex number this style covers. Omit for every Pokémon. */
+  maxDex?: number;
+  /** Pixel art wants pixelated scaling; smooth renders don't. */
+  pixelated: boolean;
+}
+
+/** Every shiny sprite/model a hunt's picture can be overridden with. */
+export const SPRITE_STYLES: SpriteStyle[] = [
+  { id: "showdown", label: "Animated 3D", path: "other/showdown/shiny", ext: "gif", pixelated: false },
+  { id: "home", label: "3D (still, Pokémon HOME)",path: "other/home/shiny", ext: "png", pixelated: false },
+  { id: "artwork", label: "Official artwork", path: "other/official-artwork/shiny", ext: "png", pixelated: false },
+  { id: "modern", label: "Modern sprite", path: "shiny", ext: "png", pixelated: true },
+  { id: "gold", label: "Gold", path: "versions/generation-ii/gold/shiny", ext: "png", maxDex: 251, pixelated: true },
+  { id: "silver", label: "Silver", path: "versions/generation-ii/silver/shiny", ext: "png", maxDex: 251, pixelated: true },
+  { id: "crystal", label: "Crystal", path: "versions/generation-ii/crystal/shiny", ext: "png", maxDex: 251, pixelated: true },
+  { id: "gen3", label: "Ruby / Sapphire / Emerald / FireRed / LeafGreen", path: "versions/generation-iii/emerald/shiny", ext: "png", maxDex: 386, pixelated: true },
+  { id: "dppt", label: "Diamond / Pearl / Platinum", path: "versions/generation-iv/platinum/shiny", ext: "png", maxDex: 493, pixelated: true },
+  { id: "hgss", label: "HeartGold / SoulSilver", path: "versions/generation-iv/heartgold-soulsilver/shiny", ext: "png", maxDex: 493, pixelated: true },
+  { id: "bw-animated", label: "Black / White (animated)", path: "versions/generation-v/black-white/animated/shiny", ext: "gif", maxDex: 649, pixelated: true },
+  { id: "bw", label: "Black / White", path: "versions/generation-v/black-white/shiny", ext: "png", maxDex: 649, pixelated: true },
+  // PokeAPI has no animated X/Y set, so these come from Project Pokémon's X/Y model rips.
+  { id: "xy", label: "X / Y (animated)", path: "", url: xyModelUrl, ext: "gif", maxDex: XY_MODEL_MAX_DEX, pixelated: false },
+  { id: "xy-still", label: "X / Y (still)", path: "versions/generation-vi/x-y/shiny", ext: "png", maxDex: 721, pixelated: false },
+];
+
+const STYLE_BY_ID = new Map(SPRITE_STYLES.map((s) => [s.id, s]));
+
+// Style ids that were merged into one; hunts may still have the old id saved.
+const MERGED_STYLE_IDS: Record<string, string> = {
+  "ruby-sapphire": "gen3",
+  emerald: "gen3",
+  frlg: "gen3",
+  "diamond-pearl": "dppt",
+  platinum: "dppt",
 };
 
+/** Maps a saved style id to its current id (old ids of merged styles included). */
+export function normalizeSpriteStyleId(id: string): string;
+export function normalizeSpriteStyleId(id: string | undefined): string | undefined;
+export function normalizeSpriteStyleId(id: string | undefined): string | undefined {
+  return id === undefined ? undefined : (MERGED_STYLE_IDS[id] ?? id);
+}
+
+// Games that get their own era-accurate sprite by default; Gen 6+ use the animated 3D model.
+const GAME_DEFAULT_STYLE: Record<string, string> = {
+  gsc: "crystal",
+  rse: "gen3",
+  frlg: "gen3",
+  dppt: "dppt",
+  hgss: "hgss",
+  bw: "bw-animated",
+  bw2: "bw-animated",
+};
+
+export function getSpriteStyle(id: string): SpriteStyle | undefined {
+  return STYLE_BY_ID.get(normalizeSpriteStyleId(id));
+}
+
+/** Whether a style has a sprite for this Pokémon (it may still 404 for a few). */
+export function styleCovers(style: SpriteStyle, dexNumber: number): boolean {
+  return style.maxDex === undefined || dexNumber <= style.maxDex;
+}
+
+export function spriteStyleUrl(style: SpriteStyle, dexNumber: number): string {
+  return style.url?.(dexNumber) ?? `${SPRITE_BASE}/${style.path}/${dexNumber}.${style.ext}`;
+}
+
+/** The modern static shiny sprite. Also the fallback when another sprite is missing. */
+export function staticShinySpriteUrl(dexNumber: number): string {
+  return spriteStyleUrl(STYLE_BY_ID.get("modern")!, dexNumber);
+}
+
 /**
- * Shiny sprite for a Pokémon. Gen 2–4 games use that game's own sprite;
- * other games, or Pokémon that didn't exist yet in that game, use the modern one.
+ * The sprite style a hunt shows. An override wins when it covers the Pokémon.
+ * Otherwise Gen 2–5 games use that game's own sprite (animated in Gen 5) and
+ * Gen 6+ games use the animated 3D model (Showdown's GIFs, which a few Pokémon
+ * lack, so show staticShinySpriteUrl if it fails to load); Pokémon that didn't
+ * exist yet in that game use the modern static one.
  */
-export function shinySpriteUrl(dexNumber: number, gameId?: string): string {
-  const game = gameId ? GAME_SPRITES[gameId] : undefined;
-  if (game && dexNumber <= game.maxDex) {
-    return `${SPRITE_BASE}/versions/${game.path}/shiny/${dexNumber}.png`;
-  }
-  return `${SPRITE_BASE}/shiny/${dexNumber}.png`;
+export function resolveSpriteStyle(
+  dexNumber: number,
+  gameId?: string,
+  overrideId?: string,
+): SpriteStyle {
+  const override = overrideId ? getSpriteStyle(overrideId) : undefined;
+  if (override && styleCovers(override, dexNumber)) return override;
+
+  const gameStyle = gameId ? STYLE_BY_ID.get(GAME_DEFAULT_STYLE[gameId]) : undefined;
+  if (gameStyle && styleCovers(gameStyle, dexNumber)) return gameStyle;
+  if (gameId && getGame(gameId).generation >= 6) return STYLE_BY_ID.get("showdown")!;
+  return STYLE_BY_ID.get("modern")!;
 }

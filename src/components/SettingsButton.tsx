@@ -132,6 +132,21 @@ export default function SettingsButton() {
             Enable Shiny Charm by Default.
           </label>
 
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={settings.overrideSprites}
+              onChange={(e) => updateSettings({ overrideSprites: e.target.checked })}
+            />
+            <span>
+              Override Pokémon pictures.
+              <span className="block text-xs text-zinc-500">
+                Click a hunt&apos;s picture to choose which sprite or model it uses.
+              </span>
+            </span>
+          </label>
+
           <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <button
               onClick={handleClear}
