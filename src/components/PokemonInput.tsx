@@ -11,6 +11,8 @@ interface Props {
   onChange: (value: string) => void;
   /** Called when the user picks a suggestion. */
   onPick: (species: Species) => void;
+  /** The selected game, so suggestions show that game's sprite. */
+  gameId?: string;
   className?: string;
 }
 
@@ -28,7 +30,7 @@ function findMatches(species: Species[], query: string): Species[] {
   return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);
 }
 
-export default function PokemonInput({ value, onChange, onPick, className }: Props) {
+export default function PokemonInput({ value, onChange, onPick, gameId, className }: Props) {
   const listId = useId();
   const [species, setSpecies] = useState<Species[]>([]);
   const [open, setOpen] = useState(false);
@@ -111,7 +113,7 @@ export default function PokemonInput({ value, onChange, onPick, className }: Pro
               }`}
             >
               <Image
-                src={shinySpriteUrl(s.dexNumber)}
+                src={shinySpriteUrl(s.dexNumber, gameId)}
                 alt=""
                 width={32}
                 height={32}

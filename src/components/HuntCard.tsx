@@ -50,7 +50,7 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
         <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900">
           {hunt.dexNumber ? (
             <Image
-              src={shinySpriteUrl(hunt.dexNumber)}
+              src={shinySpriteUrl(hunt.dexNumber, hunt.gameId)}
               alt={`Shiny ${hunt.pokemon}`}
               width={64}
               height={64}

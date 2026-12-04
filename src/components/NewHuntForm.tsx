@@ -119,6 +119,7 @@ export default function NewHuntForm({
             setPicked(null);
           }}
           onPick={setPicked}
+          gameId={gameId}
         />
       </label>
 
