@@ -41,10 +41,12 @@ export interface Game {
   id: string;
   name: string;
   generation: number;
+  /** Highest National Dex number catchable in the game. Omit for no limit. */
+  maxDexNumber?: number;
 }
 
 export const GAMES: Game[] = [
-  { id: "gsc", name: "Gold / Silver / Crystal", generation: 2 },
+  { id: "gsc", name: "Gold / Silver / Crystal", generation: 2, maxDexNumber: 251 },
   { id: "rse", name: "Ruby / Sapphire / Emerald", generation: 3 },
   { id: "frlg", name: "FireRed / LeafGreen", generation: 3 },
   { id: "dppt", name: "Diamond / Pearl / Platinum", generation: 4 },

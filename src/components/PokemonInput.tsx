@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useId, useState } from "react";
-import { loadSpecies, normalizeName, shinySpriteUrl, type Species } from "@/lib/pokeapi";
+import ShinySprite from "@/components/ShinySprite";
+import { loadSpecies, normalizeName, type Species } from "@/lib/pokeapi";
 
 const MAX_SUGGESTIONS = 8;
 
@@ -13,13 +13,18 @@ interface Props {
   onPick: (species: Species) => void;
   /** The selected game, so suggestions show that game's sprite. */
   gameId?: string;
+  /** Only suggest species up to this National Dex number. */
+  maxDexNumber?: number;
   className?: string;
 }
 
-/** Names that start with the query come first, then names that contain it. */
+/**
+ * Names that start with the query come first, then names that contain it.
+ * An empty query lists every species, so clicking the box shows something to pick.
+ */
 function findMatches(species: Species[], query: string): Species[] {
   const q = normalizeName(query);
-  if (!q) return [];
+  if (!q) return species;
   const starts: Species[] = [];
   const contains: Species[] = [];
   for (const s of species) {
@@ -30,13 +35,23 @@ function findMatches(species: Species[], query: string): Species[] {
   return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);
 }
 
-export default function PokemonInput({ value, onChange, onPick, gameId, className }: Props) {
+export default function PokemonInput({
+  value,
+  onChange,
+  onPick,
+  gameId,
+  maxDexNumber,
+  className,
+}: Props) {
   const listId = useId();
   const [species, setSpecies] = useState<Species[]>([]);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
 
-  const matches = open ? findMatches(species, value) : [];
+  const available = maxDexNumber
+    ? species.filter((s) => s.dexNumber <= maxDexNumber)
+    : species;
+  const matches = open ? findMatches(available, value) : [];
   // Hide the list once the box exactly matches the only suggestion (i.e. after picking).
   const showList =
     matches.length > 0 && !(matches.length === 1 && matches[0].label === value);
@@ -48,18 +63,29 @@ export default function PokemonInput({ value, onChange, onPick, gameId, classNam
   }
 
   function handleFocus() {
+    if (!open) setHighlight(0);
     setOpen(true);
     if (species.length === 0) loadSpecies().then(setSpecies);
   }
 
+  function moveHighlight(next: number) {
+    setHighlight(next);
+    // The full list scrolls, so keep the highlighted option in view.
+    document.getElementById(`${listId}-${next}`)?.scrollIntoView({ block: "nearest" });
+  }
+
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!open && e.key === "ArrowDown") {
+      handleFocus();
+      return;
+    }
     if (!showList) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHighlight((h) => (h + 1) % matches.length);
+      moveHighlight((highlight + 1) % matches.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setHighlight((h) => (h - 1 + matches.length) % matches.length);
+      moveHighlight((highlight - 1 + matches.length) % matches.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
       pick(matches[Math.min(highlight, matches.length - 1)]);
@@ -79,6 +105,7 @@ export default function PokemonInput({ value, onChange, onPick, gameId, classNam
           setHighlight(0);
         }}
         onFocus={handleFocus}
+        onClick={handleFocus}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
         placeholder="e.g. Ralts"
@@ -112,13 +139,12 @@ export default function PokemonInput({ value, onChange, onPick, gameId, classNam
                 i === highlight ? "bg-amber-100 dark:bg-amber-900/40" : ""
               }`}
             >
-              <Image
-                src={shinySpriteUrl(s.dexNumber, gameId)}
+              <ShinySprite
+                dexNumber={s.dexNumber}
+                gameId={gameId}
+                size={32}
                 alt=""
-                width={32}
-                height={32}
-                className="[image-rendering:pixelated]"
-                unoptimized
+                className="size-8 shrink-0"
               />
               <span className="flex-1">{s.label}</span>
               <span className="font-mono text-xs text-zinc-500">

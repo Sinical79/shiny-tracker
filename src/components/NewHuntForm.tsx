@@ -23,13 +23,17 @@ export default function NewHuntForm({
   // null = "use the default from settings" until the user picks something.
   const [pickedGameId, setGameId] = useState<string | null>(null);
   const [pickedCharm, setShinyCharm] = useState<boolean | null>(null);
-  // "" = no default in settings; the user must pick a method.
+  // null = use the settings default ("" there means the user must pick a method).
   const [pickedMethod, setMethod] = useState<Method | null>(null);
   const method = pickedMethod ?? settings.defaultMethod;
   const gameId = pickedGameId ?? settings.defaultGameId;
   const shinyCharm = pickedCharm ?? settings.defaultShinyCharm;
   const [customOdds, setCustomOdds] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const game = gameId ? getGame(gameId) : null;
+  const maxDexNumber = game?.maxDexNumber;
 
   // Until a game is chosen, leave the charm toggle usable.
   const charmAvailable = !gameId || getGame(gameId).generation >= 5;
@@ -67,11 +71,17 @@ export default function NewHuntForm({
 
   const methods = [...METHODS, ...otherMethods];
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!pokemon.trim() || !gameId || !method) return;
     setSaving(true);
+    setError("");
     const dexNumber = picked?.dexNumber ?? (await lookupDexNumber(pokemon));
+    if (maxDexNumber && dexNumber !== null && dexNumber > maxDexNumber) {
+      setError(`${pokemon.trim()} isn't available in ${game?.name}.`);
+      setSaving(false);
+      return;
+    }
     onCreate({
       id: crypto.randomUUID(),
       pokemon: pokemon.trim(),
@@ -117,9 +127,11 @@ export default function NewHuntForm({
           onChange={(value) => {
             setPokemon(value);
             setPicked(null);
+            setError("");
           }}
           onPick={setPicked}
           gameId={gameId}
+          maxDexNumber={maxDexNumber}
         />
       </label>
 
@@ -128,7 +140,10 @@ export default function NewHuntForm({
         <select
           className={inputClass}
           value={gameId}
-          onChange={(e) => setGameId(e.target.value)}
+          onChange={(e) => {
+            setGameId(e.target.value);
+            setError("");
+          }}
           required
         >
           <option value="" disabled>
@@ -184,6 +199,12 @@ export default function NewHuntForm({
           />
           Shiny Charm {!charmAvailable && <span className="text-zinc-500">(Gen 5+)</span>}
         </label>
+      )}
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600 sm:col-span-2 dark:text-red-400">
+          {error}
+        </p>
       )}
 
       <button
