@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useId, useState } from "react";
-import { loadSpecies, normalizeName, shinySpriteUrl, type Species } from "@/lib/pokeapi";
+import ShinySprite from "@/components/ShinySprite";
+import { loadSpecies, normalizeName, type Species } from "@/lib/pokeapi";
 
 const MAX_SUGGESTIONS = 8;
 
@@ -11,6 +11,8 @@ interface Props {
   onChange: (value: string) => void;
   /** Called when the user picks a suggestion. */
   onPick: (species: Species) => void;
+  /** The selected game, so suggestions show that game's sprite. */
+  gameId?: string;
   /** Only suggest species up to this National Dex number. */
   maxDexNumber?: number;
   className?: string;
@@ -37,6 +39,7 @@ export default function PokemonInput({
   value,
   onChange,
   onPick,
+  gameId,
   maxDexNumber,
   className,
 }: Props) {
@@ -136,13 +139,12 @@ export default function PokemonInput({
                 i === highlight ? "bg-amber-100 dark:bg-amber-900/40" : ""
               }`}
             >
-              <Image
-                src={shinySpriteUrl(s.dexNumber)}
+              <ShinySprite
+                dexNumber={s.dexNumber}
+                gameId={gameId}
+                size={32}
                 alt=""
-                width={32}
-                height={32}
-                className="[image-rendering:pixelated]"
-                unoptimized
+                className="size-8 shrink-0"
               />
               <span className="flex-1">{s.label}</span>
               <span className="font-mono text-xs text-zinc-500">

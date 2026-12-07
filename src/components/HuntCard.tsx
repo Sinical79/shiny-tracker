@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
+import ShinySprite from "@/components/ShinySprite";
+import SpritePicker from "@/components/SpritePicker";
+import { useSettings } from "@/lib/settings";
 import { chanceByNow, formatPercent, oddsDenominator } from "@/lib/odds";
-import { shinySpriteUrl } from "@/lib/pokeapi";
 import { GSC_METHODS, METHODS, getGame, type Hunt } from "@/lib/types";
 
 interface Props {
@@ -35,6 +36,23 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
   const found = hunt.foundAt !== null;
   const methodLabel = [...METHODS, ...GSC_METHODS].find((m) => m.id === hunt.method)?.label;
 
+  const pickerRef = useRef<HTMLDialogElement>(null);
+  const { settings } = useSettings();
+  const canPickSprite = settings.overrideSprites && hunt.dexNumber !== null;
+  const sprite = hunt.dexNumber ? (
+    <ShinySprite
+      dexNumber={hunt.dexNumber}
+      gameId={hunt.gameId}
+      // Overrides only apply while the setting is on; turning it off restores the defaults.
+      spriteStyle={settings.overrideSprites ? hunt.spriteStyle : undefined}
+      size={64}
+      alt={`Shiny ${hunt.pokemon}`}
+      className="size-16"
+    />
+  ) : (
+    <span className="text-2xl">✨</span>
+  );
+
   const bump = (delta: number) =>
     onUpdate({ encounters: Math.max(0, hunt.encounters + delta) });
 
@@ -47,20 +65,30 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
       }`}
     >
       <header className="flex items-center gap-3">
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900">
-          {hunt.dexNumber ? (
-            <Image
-              src={shinySpriteUrl(hunt.dexNumber)}
-              alt={`Shiny ${hunt.pokemon}`}
-              width={64}
-              height={64}
-              className="[image-rendering:pixelated]"
-              unoptimized
-            />
-          ) : (
-            <span className="text-2xl">✨</span>
-          )}
-        </div>
+        {canPickSprite ? (
+          <button
+            onClick={() => pickerRef.current?.showModal()}
+            title="Change picture"
+            aria-label={`Change ${hunt.pokemon} picture`}
+            className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 ring-amber-500 transition hover:ring-2 dark:bg-zinc-900"
+          >
+            {sprite}
+          </button>
+        ) : (
+          <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900">
+            {sprite}
+          </div>
+        )}
+        {canPickSprite && (
+          <SpritePicker
+            dialogRef={pickerRef}
+            dexNumber={hunt.dexNumber!}
+            gameId={hunt.gameId}
+            pokemon={hunt.pokemon}
+            value={hunt.spriteStyle}
+            onChange={(spriteStyle) => onUpdate({ spriteStyle })}
+          />
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-semibold capitalize">
             {found && "✨ "}

@@ -11,6 +11,8 @@ export interface Settings {
   /** "" = no default; the user picks a method for each new hunt. */
   defaultMethod: Method | "";
   defaultShinyCharm: boolean;
+  /** Lets each hunt's picture be clicked to pick a different sprite/model. */
+  overrideSprites: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultGameId: "",
   defaultMethod: "",
   defaultShinyCharm: false,
+  overrideSprites: false,
 };
 
 /** Must match the key read by the inline theme script in layout.tsx. */

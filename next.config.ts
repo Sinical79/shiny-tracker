@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         hostname: "raw.githubusercontent.com",
         pathname: "/PokeAPI/sprites/**",
       },
+      {
+        protocol: "https",
+        hostname: "projectpokemon.org",
+        pathname: "/images/shiny-sprite/**",
+      },
     ],
   },
   turbopack: {

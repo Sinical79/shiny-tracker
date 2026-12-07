@@ -23,7 +23,7 @@ export default function NewHuntForm({
   // null = "use the default from settings" until the user picks something.
   const [pickedGameId, setGameId] = useState<string | null>(null);
   const [pickedCharm, setShinyCharm] = useState<boolean | null>(null);
-  // "" = no default in settings; the user must pick a method.
+  // null = use the settings default ("" there means the user must pick a method).
   const [pickedMethod, setMethod] = useState<Method | null>(null);
   const method = pickedMethod ?? settings.defaultMethod;
   const gameId = pickedGameId ?? settings.defaultGameId;
@@ -71,7 +71,7 @@ export default function NewHuntForm({
 
   const methods = [...METHODS, ...otherMethods];
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!pokemon.trim() || !gameId || !method) return;
     setSaving(true);
@@ -130,6 +130,7 @@ export default function NewHuntForm({
             setError("");
           }}
           onPick={setPicked}
+          gameId={gameId}
           maxDexNumber={maxDexNumber}
         />
       </label>
