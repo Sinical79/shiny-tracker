@@ -7,9 +7,13 @@ import { useHunts } from "@/lib/storage";
 
 export default function HuntTracker() {
   const { hunts, addHunt, updateHunt, removeHunt } = useHunts();
-  const active = hunts.filter((h) => h.foundAt === null);
+  const active = hunts.filter((h) => h.foundAt === null && !h.pausedAt);
+  const paused = hunts.filter((h) => h.foundAt === null && !!h.pausedAt);
   const found = hunts.filter((h) => h.foundAt !== null);
   const [formRequested, setFormRequested] = useState(false);
+  const [activeCollapsed, setActiveCollapsed] = useState(false);
+  const [pausedCollapsed, setPausedCollapsed] = useState(false);
+  const [foundCollapsed, setFoundCollapsed] = useState(false);
   // With no active hunts the form is always shown; otherwise it stays hidden
   // until "New hunt" is clicked, and collapses again once a hunt is created.
   const showForm = active.length === 0 || formRequested;
@@ -30,9 +34,10 @@ export default function HuntTracker() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid grid-cols-3 gap-3 text-center">
+      <div className="grid grid-cols-4 gap-3 text-center">
         {[
           ["Active hunts", active.length],
+          ["Paused Hunts", paused.length],
           ["Shinies found", found.length],
           ["Total encounters", totalEncounters.toLocaleString()],
         ].map(([label, value]) => (
@@ -59,7 +64,23 @@ export default function HuntTracker() {
       {active.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">Active hunts</h2>
+            <h2 className="text-xl font-semibold">
+              <button
+                type="button"
+                onClick={() => setActiveCollapsed((c) => !c)}
+                aria-expanded={!activeCollapsed}
+                className="flex items-center gap-2 hover:text-amber-500"
+              >
+                <span
+                  aria-hidden
+                  className={`inline-block text-sm transition-transform ${activeCollapsed ? "" : "rotate-90"}`}
+                >
+                  ▶
+                </span>
+                Active hunts
+                <span className="text-sm font-normal text-zinc-500">({active.length})</span>
+              </button>
+            </h2>
             {!showForm && (
               <button
                 type="button"
@@ -70,14 +91,53 @@ export default function HuntTracker() {
               </button>
             )}
           </div>
-          {renderCards(active)}
+          {!activeCollapsed && renderCards(active)}
+        </section>
+      )}
+
+      {paused.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-semibold">
+            <button
+              type="button"
+              onClick={() => setPausedCollapsed((c) => !c)}
+              aria-expanded={!pausedCollapsed}
+              className="flex items-center gap-2 hover:text-amber-500"
+            >
+              <span
+                aria-hidden
+                className={`inline-block text-sm transition-transform ${pausedCollapsed ? "" : "rotate-90"}`}
+              >
+                ▶
+              </span>
+              Paused hunts
+              <span className="text-sm font-normal text-zinc-500">({paused.length})</span>
+            </button>
+          </h2>
+          {!pausedCollapsed && renderCards(paused)}
         </section>
       )}
 
       {found.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">✨ Shiny collection</h2>
-          {renderCards(found)}
+          <h2 className="text-xl font-semibold">
+          <button
+              type="button"
+              onClick={() => setFoundCollapsed((c) => !c)}
+              aria-expanded={!foundCollapsed}
+              className="flex items-center gap-2 hover:text-amber-500"
+            >
+              <span
+                aria-hidden
+                className={`inline-block text-sm transition-transform ${foundCollapsed ? "" : "rotate-90"}`}
+              >
+                ▶
+              </span>
+              ✨ Shiny Collection
+              <span className="text-sm font-normal text-zinc-500">({found.length})</span>
+            </button>
+            </h2>
+            {!foundCollapsed && renderCards(found)}
         </section>
       )}
     </div>
