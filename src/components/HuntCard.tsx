@@ -34,6 +34,7 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
   const odds = oddsDenominator(hunt);
   const chance = chanceByNow(hunt.encounters, odds);
   const found = hunt.foundAt !== null;
+  const paused = !found && !!hunt.pausedAt;
   const methodLabel = [...METHODS, ...GSC_METHODS].find((m) => m.id === hunt.method)?.label;
 
   const pickerRef = useRef<HTMLDialogElement>(null);
@@ -61,6 +62,8 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
       className={`flex flex-col gap-4 rounded-2xl border p-4 ${
         found
           ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
+          : paused
+          ? "border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/40"
           : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
       }`}
     >
@@ -106,8 +109,9 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
           {countDraft === null ? (
             <button
               onClick={() => setCountDraft(String(hunt.encounters))}
-              title="Click to edit"
-              className="-mx-1 rounded-md px-1 font-mono text-4xl font-bold tabular-nums hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              disabled={paused}
+              title={paused ? "Resume the hunt to edit" : "Click to edit"}
+              className="-mx-1 rounded-md px-1 font-mono text-4xl font-bold tabular-nums enabled:hover:bg-zinc-100 disabled:text-zinc-500 dark:enabled:hover:bg-zinc-900"
             >
               {hunt.encounters.toLocaleString()}
             </button>
@@ -138,7 +142,7 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
         </div>
       </div>
 
-      {!found && (
+      {!found && !paused && (
         <div className="flex gap-2">
           <button
             onClick={() => bump(-countStep)}
@@ -183,11 +187,23 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
         <span className="text-zinc-500">
           {found
             ? `Found ${new Date(hunt.foundAt!).toLocaleDateString()}`
+            : paused
+            ? `Paused ${new Date(hunt.pausedAt!).toLocaleDateString()}`
             : `Started ${new Date(hunt.startedAt).toLocaleDateString()}`}
         </span>
         <div className="flex gap-3">
+          {!found && (
+            <button
+              onClick={() => onUpdate({ pausedAt: paused ? null : new Date().toISOString() })}
+              className="font-semibold text-zinc-600 hover:underline dark:text-zinc-400"
+            >
+              {paused ? "Resume" : "Pause"}
+            </button>
+          )}
           <button
-            onClick={() => onUpdate({ foundAt: found ? null : new Date().toISOString() })}
+            onClick={() =>
+              onUpdate({ foundAt: found ? null : new Date().toISOString(), pausedAt: null })
+            }
             className="font-semibold text-amber-600 hover:underline"
           >
             {found ? "Resume hunt" : "Found it!"}

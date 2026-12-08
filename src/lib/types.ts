@@ -36,6 +36,8 @@ export interface Hunt {
   spriteStyle?: string;
   startedAt: string; // ISO date
   foundAt: string | null; // ISO date, null while still hunting
+  /** ISO date the hunt was paused; null/missing while it's being actively hunted. */
+  pausedAt?: string | null;
   notes: string;
 }
 
