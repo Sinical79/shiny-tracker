@@ -210,10 +210,10 @@ export default function StatsButton() {
 
               {luckiest && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <StatTile label="🍀 Luckiest find" value={luckiest.hunt.pokemon} sub={luckSub(luckiest)} />
+                  <StatTile label="Luckiest find" value={luckiest.hunt.pokemon} sub={luckSub(luckiest)} />
                   {unluckiest && (
                     <StatTile
-                      label="😩 Toughest find"
+                      label="Toughest find"
                       value={unluckiest.hunt.pokemon}
                       sub={luckSub(unluckiest)}
                     />
