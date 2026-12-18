@@ -1,5 +1,6 @@
 import HuntTracker from "@/components/HuntTracker";
 import SettingsButton from "@/components/SettingsButton";
+import StatsButton from "@/components/StatsButton";
 
 export default function Home() {
   return (
@@ -9,7 +10,10 @@ export default function Home() {
           <h1 className="text-3xl font-bold tracking-tight">✨ Shiny Tracker</h1>
           <p className="text-zinc-500">Count encounters, track odds, and log your shinies.</p>
         </div>
-        <SettingsButton />
+        <div className="flex items-center gap-1">
+          <StatsButton />
+          <SettingsButton />
+        </div>
       </header>
       <HuntTracker />
     </main>
