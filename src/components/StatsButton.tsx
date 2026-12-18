@@ -67,7 +67,7 @@ function tally(hunts: Hunt[], key: (h: Hunt) => string): [string, number][] {
 
 function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
       <div className="text-xs uppercase tracking-wide text-zinc-500">{label}</div>
       <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
       {sub && <div className="mt-0.5 truncate text-xs text-zinc-500">{sub}</div>}
@@ -182,22 +182,22 @@ export default function StatsButton() {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <StatTile label="Shinies found" value={fmt(found.length)} />
-                <StatTile label="Total encounters" value={fmt(totalEncounters)} />
+                <StatTile label="Total Number of encounters" value={fmt(totalEncounters)} />
                 <StatTile
-                  label="Avg. per shiny"
+                  label="Avgerage encounters per shiny"
                   value={avgPerShiny === null ? "—" : fmt(avgPerShiny)}
-                  sub="encounters"
+                  // sub="encounters"
                 />
                 {/* <StatTile label="Time hunting" value={formatDays(totalDays)} sub="across all hunts" /> */}
                 <StatTile
-                  label="Shortest hunt"
+                  label="Shortest hunt by encounters"
                   value={shortest ? fmt(shortest.encounters) : "—"}
                   sub={shortest?.pokemon}
                 />
                 <StatTile
-                  label="Longest hunt"
+                  label="Longest hunt by encounters"
                   value={longest ? fmt(longest.encounters) : "—"}
                   sub={longest?.pokemon}
                 />
@@ -210,10 +210,14 @@ export default function StatsButton() {
 
               {luckiest && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <StatTile label="Luckiest find" value={luckiest.hunt.pokemon} sub={luckSub(luckiest)} />
+                  <StatTile 
+                    label="Luckiest find by odds" 
+                    value={luckiest.hunt.pokemon} 
+                    sub={luckSub(luckiest)} 
+                  />
                   {unluckiest && (
                     <StatTile
-                      label="Toughest find"
+                      label="Hardest find by odds"
                       value={unluckiest.hunt.pokemon}
                       sub={luckSub(unluckiest)}
                     />
