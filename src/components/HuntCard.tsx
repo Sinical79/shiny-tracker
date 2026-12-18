@@ -11,9 +11,11 @@ interface Props {
   hunt: Hunt;
   onUpdate: (patch: Partial<Hunt>) => void;
   onRemove: () => void;
+  /** Load the sprite right away, for cards visible on page load. */
+  eager?: boolean;
 }
 
-export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
+export default function HuntCard({ hunt, onUpdate, onRemove, eager = false }: Props) {
   const countStep = hunt.step ?? 1;
   // What's typed in the step box, so it can be briefly empty while editing.
   const [stepDraft, setStepDraft] = useState<string | null>(null);
@@ -46,12 +48,34 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
       gameId={hunt.gameId}
       // Overrides only apply while the setting is on; turning it off restores the defaults.
       spriteStyle={settings.overrideSprites ? hunt.spriteStyle : undefined}
-      size={64}
+      size={128}
+      loading={eager ? "eager" : "lazy"}
       alt={`Shiny ${hunt.pokemon}`}
-      className="size-16"
+      className={`drop-shadow-[0_6px_12px_rgba(0,0,0,0.25)] transition-transform duration-300 group-hover:scale-105 ${
+        paused ? "opacity-50 grayscale" : ""
+      }`}
     />
   ) : (
-    <span className="text-2xl">✨</span>
+    <span className="text-6xl">✨</span>
+  );
+
+  // Soft spotlight behind the sprite; gold once the shiny is found.
+  const heroClass = `group relative flex h-36 w-full items-center justify-center overflow-hidden rounded-xl ${
+    found
+      ? "bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.45),_rgba(251,191,36,0.08)_60%,_transparent_75%)] bg-amber-100/60 dark:bg-amber-900/20"
+      : "bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.9),_transparent_70%)] bg-zinc-100 dark:bg-[radial-gradient(circle_at_center,_rgba(63,63,70,0.6),_transparent_70%)] dark:bg-zinc-900"
+  }`;
+
+  const badge = (found || paused) && (
+    <span
+      className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+        found
+          ? "bg-amber-400 text-amber-950"
+          : "bg-zinc-300 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"
+      }`}
+    >
+      {found ? "✨ Found" : "Paused"}
+    </span>
   );
 
   const bump = (delta: number) =>
@@ -59,7 +83,7 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
 
   return (
     <article
-      className={`flex flex-col gap-4 rounded-2xl border p-4 ${
+      className={`flex flex-col gap-3 rounded-2xl border p-4 ${
         found
           ? "border-amber-400 bg-amber-50 dark:bg-amber-950/30"
           : paused
@@ -67,18 +91,20 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
           : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
       }`}
     >
-      <header className="flex items-center gap-3">
+      <header className="flex flex-col items-center gap-3">
         {canPickSprite ? (
           <button
             onClick={() => pickerRef.current?.showModal()}
             title="Change picture"
             aria-label={`Change ${hunt.pokemon} picture`}
-            className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 ring-amber-500 transition hover:ring-2 dark:bg-zinc-900"
+            className={`${heroClass} ring-amber-500 transition hover:ring-2`}
           >
+            {badge}
             {sprite}
           </button>
         ) : (
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900">
+          <div className={heroClass}>
+            {badge}
             {sprite}
           </div>
         )}
@@ -92,11 +118,8 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
             onChange={(spriteStyle) => onUpdate({ spriteStyle })}
           />
         )}
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-lg font-semibold capitalize">
-            {found && "✨ "}
-            {hunt.pokemon}
-          </h3>
+        <div className="w-full min-w-0 text-center">
+          <h3 className="truncate text-xl font-bold capitalize">{hunt.pokemon}</h3>
           <p className="truncate text-xs text-zinc-500">
             {getGame(hunt.gameId).name} · {methodLabel}
             {hunt.shinyCharm && " · Shiny Charm"}
@@ -146,14 +169,14 @@ export default function HuntCard({ hunt, onUpdate, onRemove }: Props) {
         <div className="flex gap-2">
           <button
             onClick={() => bump(-countStep)}
-            className="rounded-lg border border-zinc-300 px-4 py-2 font-semibold dark:border-zinc-700"
+            className="flex-1 rounded-lg bg-red-600 px-4 py-2 font-bold text-white hover:bg-red-500 dark:bg-red-500 dark:text-white dark:hover:bg-red-400"
             aria-label="Decrease count"
           >
             −{countStep}
           </button>
           <button
             onClick={() => bump(countStep)}
-            className="flex-1 rounded-lg bg-zinc-900 px-4 py-2 font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-black dark:hover:bg-zinc-300"
+            className="flex-[3] rounded-lg bg-green-600 px-4 py-2 font-bold text-white hover:bg-green-500 dark:bg-green-500 dark:text-white dark:hover:bg-green-400"
           >
             +{countStep}
           </button>

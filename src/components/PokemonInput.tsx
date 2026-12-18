@@ -144,7 +144,6 @@ export default function PokemonInput({
                 gameId={gameId}
                 size={32}
                 alt=""
-                className="size-8 shrink-0"
               />
               <span className="flex-1">{s.label}</span>
               <span className="font-mono text-xs text-zinc-500">
