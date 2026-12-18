@@ -1,0 +1,5 @@
+Features to add to the project.
+
+1.) Updates the stats page to show average encouters better. 1 for each unique method.
+2.) Add a catch calculator for catching legendaries and keeping track of moves.
+3.) Improve Catching cards to make the pokemon bigger.
