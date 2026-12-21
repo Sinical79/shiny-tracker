@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import GameName from "@/components/GameName";
-import { GAMES } from "@/lib/types";
+import { GAMES, type Game } from "@/lib/types";
 
 interface Props {
   /** Selected game id, or "" when none is chosen. */
@@ -11,27 +11,35 @@ interface Props {
   /** Id of the element that labels this control. */
   labelId: string;
   className?: string;
+  /** Games to choose from. Defaults to all of them. */
+  games?: Game[];
 }
 
 /** Game dropdown. A native <select> can't show several colors within one option. */
-export default function GameSelect({ value, onChange, labelId, className }: Props) {
+export default function GameSelect({
+  value,
+  onChange,
+  labelId,
+  className,
+  games = GAMES,
+}: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const typed = useRef({ text: "", at: 0 });
 
   function show() {
-    setHighlight(Math.max(0, GAMES.findIndex((g) => g.id === value)));
+    setHighlight(Math.max(0, games.findIndex((g) => g.id === value)));
     setOpen(true);
   }
 
   function pick(index: number) {
-    onChange(GAMES[index].id);
+    onChange(games[index].id);
     setOpen(false);
   }
 
   function moveHighlight(next: number) {
-    const index = Math.min(GAMES.length - 1, Math.max(0, next));
+    const index = Math.min(games.length - 1, Math.max(0, next));
     setHighlight(index);
     document.getElementById(`${id}-${index}`)?.scrollIntoView({ block: "nearest" });
   }
@@ -40,12 +48,12 @@ export default function GameSelect({ value, onChange, labelId, className }: Prop
   function typeAhead(key: string, at: number) {
     const text = at - typed.current.at > 700 ? key : typed.current.text + key;
     typed.current = { text, at };
-    const match = GAMES.findIndex((g) =>
+    const match = games.findIndex((g) =>
       g.name.split(" / ").some((n) => n.toLowerCase().startsWith(text.toLowerCase()))
     );
     if (match === -1) return;
     if (open) moveHighlight(match);
-    else onChange(GAMES[match].id);
+    else onChange(games[match].id);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
@@ -68,7 +76,7 @@ export default function GameSelect({ value, onChange, labelId, className }: Prop
     if (e.key === "ArrowDown") moveHighlight(highlight + 1);
     else if (e.key === "ArrowUp") moveHighlight(highlight - 1);
     else if (e.key === "Home") moveHighlight(0);
-    else if (e.key === "End") moveHighlight(GAMES.length - 1);
+    else if (e.key === "End") moveHighlight(games.length - 1);
     else if (e.key === "Enter" || e.key === " ") pick(highlight);
     else if (e.key === "Escape") setOpen(false);
   }
@@ -104,7 +112,7 @@ export default function GameSelect({ value, onChange, labelId, className }: Prop
           onMouseDown={(e) => e.preventDefault()}
           className="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
         >
-          {GAMES.map((g, i) => (
+          {games.map((g, i) => (
             <li
               key={g.id}
               id={`${id}-${i}`}

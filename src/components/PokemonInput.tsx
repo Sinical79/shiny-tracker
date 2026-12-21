@@ -15,6 +15,9 @@ interface Props {
   gameId?: string;
   /** Only suggest species up to this National Dex number. */
   maxDexNumber?: number;
+  /** Only suggest species with these National Dex numbers. */
+  dexNumbers?: ReadonlySet<number>;
+  placeholder?: string;
   className?: string;
 }
 
@@ -41,6 +44,8 @@ export default function PokemonInput({
   onPick,
   gameId,
   maxDexNumber,
+  dexNumbers,
+  placeholder = "e.g. Ralts",
   className,
 }: Props) {
   const listId = useId();
@@ -48,9 +53,11 @@ export default function PokemonInput({
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
 
-  const available = maxDexNumber
-    ? species.filter((s) => s.dexNumber <= maxDexNumber)
-    : species;
+  const available = species.filter(
+    (s) =>
+      (!maxDexNumber || s.dexNumber <= maxDexNumber) &&
+      (!dexNumbers || dexNumbers.has(s.dexNumber)),
+  );
   const matches = open ? findMatches(available, value) : [];
   // Hide the list once the box exactly matches the only suggestion (i.e. after picking).
   const showList =
@@ -108,7 +115,7 @@ export default function PokemonInput({
         onClick={handleFocus}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        placeholder="e.g. Ralts"
+        placeholder={placeholder}
         autoComplete="off"
         role="combobox"
         aria-expanded={showList}

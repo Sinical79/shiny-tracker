@@ -27,7 +27,7 @@ const LABEL_OVERRIDES: Record<string, string> = {
   "kommo-o": "Kommo-o",
 };
 
-function toLabel(slug: string): string {
+export function toLabel(slug: string): string {
   return (
     LABEL_OVERRIDES[slug] ??
     slug
