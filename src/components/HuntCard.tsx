@@ -1,11 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
+import GameName from "@/components/GameName";
 import ShinySprite from "@/components/ShinySprite";
 import SpritePicker from "@/components/SpritePicker";
 import { useSettings } from "@/lib/settings";
 import { chanceByNow, formatPercent, oddsDenominator } from "@/lib/odds";
-import { GSC_METHODS, METHODS, getGame, type Hunt } from "@/lib/types";
+import { GSC_METHODS, METHODS, type Hunt } from "@/lib/types";
+
+const SHINY_CHARM_SPRITE =
+  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/shiny-charm.png";
 
 interface Props {
   hunt: Hunt;
@@ -121,8 +126,22 @@ export default function HuntCard({ hunt, onUpdate, onRemove, eager = false }: Pr
         <div className="w-full min-w-0 text-center">
           <h3 className="truncate text-xl font-bold capitalize">{hunt.pokemon}</h3>
           <p className="truncate text-xs text-zinc-500">
-            {getGame(hunt.gameId).name} · {methodLabel}
-            {hunt.shinyCharm && " · Shiny Charm"}
+            <GameName gameId={hunt.gameId} /> · {methodLabel}
+            {hunt.shinyCharm && (
+              <>
+                {" · "}
+                <Image
+                  src={SHINY_CHARM_SPRITE}
+                  alt="Shiny Charm"
+                  title="Shiny Charm"
+                  width={32}
+                  height={32}
+                  style={{ width: 32, height: 32 }}
+                  className="inline-block align-middle"
+                  unoptimized
+                />
+              </>
+            )}
           </p>
         </div>
       </header>

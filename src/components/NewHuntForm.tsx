@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import GameSelect from "./GameSelect";
 import PokemonInput from "./PokemonInput";
 import { lookupDexNumber, type Species } from "@/lib/pokeapi";
 import { useSettings } from "@/lib/settings";
-import { GAMES, GSC_METHODS, DPPT_METHODS, HGSS_METHODS, BW_B2W2_METHODS, XY_METHODS, ORAS_METHODS, SM_METHODS, USUM_METHODS, LGPE_METHODS, SWSH_METHODS, BDSP_METHODS, PLA_METHODS, SV_METHODS, PLZA_METHODS, METHODS, getGame, type Hunt, type Method} from "@/lib/types";
+import { GSC_METHODS, DPPT_METHODS, HGSS_METHODS, BW_B2W2_METHODS, XY_METHODS, ORAS_METHODS, SM_METHODS, USUM_METHODS, LGPE_METHODS, SWSH_METHODS, BDSP_METHODS, PLA_METHODS, SV_METHODS, PLZA_METHODS, METHODS, getGame, type Hunt, type Method} from "@/lib/types";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
@@ -17,6 +18,7 @@ export default function NewHuntForm({
   onCancel?: () => void;
 }) {
   const { settings } = useSettings();
+  const gameLabelId = useId();
   const [pokemon, setPokemon] = useState("");
   // Set when chosen from the suggestions, so we already know the dex number.
   const [picked, setPicked] = useState<Species | null>(null);
@@ -73,7 +75,11 @@ export default function NewHuntForm({
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!pokemon.trim() || !gameId || !method) return;
+    if (!pokemon.trim() || !method) return;
+    if (!gameId) {
+      setError("Choose a game.");
+      return;
+    }
     setSaving(true);
     setError("");
     const dexNumber = picked?.dexNumber ?? (await lookupDexNumber(pokemon));
@@ -135,27 +141,18 @@ export default function NewHuntForm({
         />
       </label>
 
-      <label className="grid gap-1 text-sm">
-        Game
-        <select
+      <div className="grid gap-1 text-sm">
+        <span id={gameLabelId}>Game</span>
+        <GameSelect
           className={inputClass}
+          labelId={gameLabelId}
           value={gameId}
-          onChange={(e) => {
-            setGameId(e.target.value);
+          onChange={(id) => {
+            setGameId(id);
             setError("");
           }}
-          required
-        >
-          <option value="" disabled>
-            Choose a game…
-          </option>
-          {GAMES.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
 
       <label className="grid gap-1 text-sm">
         Method
