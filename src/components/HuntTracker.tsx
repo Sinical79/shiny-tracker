@@ -19,18 +19,39 @@ export default function HuntTracker() {
   const showForm = active.length === 0 || formRequested;
   const totalEncounters = hunts.reduce((sum, h) => sum + h.encounters, 0);
 
-  const renderCards = (list: typeof hunts) => (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {list.map((hunt) => (
-        <HuntCard
-          key={hunt.id}
-          hunt={hunt}
-          onUpdate={(patch) => updateHunt(hunt.id, patch)}
-          onRemove={() => removeHunt(hunt.id)}
-        />
-      ))}
-    </div>
-  );
+  // The first cards on the page, in display order across the open sections, are likely
+  // above the fold, so their sprites load eagerly (one of them is usually the LCP image).
+  const EAGER_CARDS = 6;
+  const shownBefore = (list: typeof hunts) => {
+    const sections: [typeof hunts, boolean][] = [
+      [active, activeCollapsed],
+      [paused, pausedCollapsed],
+      [found, foundCollapsed],
+    ];
+    let count = 0;
+    for (const [l, collapsed] of sections) {
+      if (l === list) break;
+      if (!collapsed) count += l.length;
+    }
+    return count;
+  };
+
+  const renderCards = (list: typeof hunts) => {
+    const offset = shownBefore(list);
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((hunt, i) => (
+          <HuntCard
+            key={hunt.id}
+            hunt={hunt}
+            eager={offset + i < EAGER_CARDS}
+            onUpdate={(patch) => updateHunt(hunt.id, patch)}
+            onRemove={() => removeHunt(hunt.id)}
+          />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -57,7 +78,9 @@ export default function HuntTracker() {
             addHunt(hunt);
             setFormRequested(false);
           }}
-          onCancel={active.length > 0 ? () => setFormRequested(false) : undefined}
+          onCancel={
+            active.length > 0 ? () => setFormRequested(false) : undefined
+          }
         />
       )}
 
@@ -78,7 +101,9 @@ export default function HuntTracker() {
                   ▶
                 </span>
                 Active hunts
-                <span className="text-sm font-normal text-zinc-500">({active.length})</span>
+                <span className="text-sm font-normal text-zinc-500">
+                  ({active.length})
+                </span>
               </button>
             </h2>
             {!showForm && (
@@ -111,7 +136,9 @@ export default function HuntTracker() {
                 ▶
               </span>
               Paused hunts
-              <span className="text-sm font-normal text-zinc-500">({paused.length})</span>
+              <span className="text-sm font-normal text-zinc-500">
+                ({paused.length})
+              </span>
             </button>
           </h2>
           {!pausedCollapsed && renderCards(paused)}
@@ -121,7 +148,7 @@ export default function HuntTracker() {
       {found.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">
-          <button
+            <button
               type="button"
               onClick={() => setFoundCollapsed((c) => !c)}
               aria-expanded={!foundCollapsed}
@@ -134,10 +161,12 @@ export default function HuntTracker() {
                 ▶
               </span>
               ✨ Shiny Collection
-              <span className="text-sm font-normal text-zinc-500">({found.length})</span>
+              <span className="text-sm font-normal text-zinc-500">
+                ({found.length})
+              </span>
             </button>
-            </h2>
-            {!foundCollapsed && renderCards(found)}
+          </h2>
+          {!foundCollapsed && renderCards(found)}
         </section>
       )}
     </div>

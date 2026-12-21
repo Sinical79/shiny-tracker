@@ -81,5 +81,8 @@ export function chanceByNow(encounters: number, denominator: number): number {
 }
 
 export function formatPercent(value: number): string {
-  return `${(value * 100).toFixed(value < 0.1 ? 2 : 1)}%`;
+  // A shiny is never guaranteed, so never show (or round up to) 100%.
+  const capped = Math.min(value, 0.9999);
+  const decimals = capped < 0.1 || capped >= 0.999 ? 2 : 1;
+  return `${(capped * 100).toFixed(decimals)}%`;
 }
